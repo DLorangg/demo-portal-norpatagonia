@@ -44,12 +44,14 @@ export default async function OrgDirectoryPage({
       {/* Header institucional marca blanca */}
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-4">
-            <img
-              src={org.logoUrl}
-              alt={org.nombre}
-              className="size-14 shrink-0 rounded-xl border border-slate-200 bg-white p-1 shadow-xs"
-            />
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-1.5 shadow-xs">
+              <img
+                src={org.logoUrl}
+                alt={org.nombre}
+                className="h-10 w-auto object-contain sm:h-11"
+              />
+            </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold tracking-wider text-[#0F4C5C] uppercase">

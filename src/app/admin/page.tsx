@@ -117,12 +117,14 @@ export default function AdminPage() {
       {/* Header institucional Panel Admin */}
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex items-center gap-3.5">
-            <img
-              src="/logos/apas-norpatagonia.svg"
-              alt="APAS Norpatagonia"
-              className="size-12 rounded-xl border border-slate-200 bg-white p-1"
-            />
+          <div className="flex flex-wrap items-center gap-3.5">
+            <div className="flex shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 shadow-xs">
+              <img
+                src="/logos/apas-norpatagonia.png"
+                alt="APAS Norpatagonia"
+                className="h-10 w-auto object-contain"
+              />
+            </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold tracking-wider text-[#0F4C5C] uppercase">

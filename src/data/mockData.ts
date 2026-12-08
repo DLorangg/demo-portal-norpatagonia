@@ -12,7 +12,7 @@ export const ORGANIZACIONES: Organizacion[] = [
     nombre: "APAS Norpatagonia",
     slug: "norpatagonia",
     colorPrimario: "#0F4C5C",
-    logoUrl: "/logos/apas-norpatagonia.svg",
+    logoUrl: "/logos/apas-norpatagonia.png",
     jurisdiccion: "Neuquén y Alto Valle de Río Negro",
     subtitulo: "Asociación de Productores Asesores de Seguros de Norpatagonia",
     totalMatriculadosSimulado: 550,

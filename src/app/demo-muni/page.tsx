@@ -2,12 +2,10 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Building2,
   CheckCircle2,
   Code2,
   Factory,
   FileCheck2,
-  Landmark,
   ShieldCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -45,8 +43,12 @@ export default function DemoMuniPage() {
       <header className="border-b-4 border-sky-600 bg-[#0B2545] text-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center gap-3.5">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
-              <Landmark className="size-6 text-sky-300" />
+            <div className="flex shrink-0 items-center justify-center rounded-xl bg-white px-3 py-1.5 shadow-sm">
+              <img
+                src="/logos/muni-neuquen.png"
+                alt="Municipalidad de Neuquén"
+                className="h-11 w-auto object-contain sm:h-12"
+              />
             </div>
             <div>
               <p className="text-[11px] font-semibold tracking-wider text-sky-300 uppercase">
@@ -164,8 +166,14 @@ export default function DemoMuniPage() {
         {/* Bloque destacado que incrusta vía iframe /embed/norpatagonia */}
         <section className="overflow-hidden rounded-2xl border-2 border-[#0F4C5C]/25 bg-white shadow-sm">
           <div className="flex flex-col gap-2 border-b border-[#CFE3E8] bg-[#EBF4F6]/80 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <div className="flex items-center gap-2.5">
-              <Building2 className="size-5 text-[#0F4C5C]" />
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex shrink-0 items-center justify-center rounded-lg border border-[#CFE3E8] bg-white px-2.5 py-1 shadow-xs">
+                <img
+                  src="/logos/apas-norpatagonia.png"
+                  alt="APAS Norpatagonia"
+                  className="h-8 w-auto object-contain sm:h-9"
+                />
+              </div>
               <div>
                 <h3 className="text-sm font-bold text-[#0F4C5C] sm:text-base">
                   Buscador Oficial de Productores Asesores — Convenio APAS
