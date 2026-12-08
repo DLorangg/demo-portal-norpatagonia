@@ -81,9 +81,13 @@ function readStateFromStorage(resetCounter: number): PortalState {
     null
   );
 
+  const seedById = new Map(INITIAL_PRODUCTORES.map((p) => [p.id, p]));
   const productores =
     Array.isArray(storedProd) && storedProd.length > 0
-      ? storedProd
+      ? storedProd.map((p) => {
+          const seed = seedById.get(p.id);
+          return seed ? { ...seed, ...p } : p;
+        })
       : INITIAL_PRODUCTORES;
   if (!Array.isArray(storedProd) || storedProd.length === 0) {
     saveToStorage(STORAGE_KEYS.productores, INITIAL_PRODUCTORES);

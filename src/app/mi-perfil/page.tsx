@@ -7,7 +7,9 @@ import {
   CheckCircle2,
   Eye,
   ExternalLink,
+  Globe,
   Lock,
+  Mail,
   MessageSquareQuote,
   Plus,
   Save,
@@ -41,8 +43,11 @@ import { usePortal } from "@/lib/store";
 import {
   COMPANIAS_CATALOGO,
   Compania,
+  LOCALIDADES_POR_PROVINCIA,
   PerfilOperativo,
   Productor,
+  Provincia,
+  PROVINCIAS_NORPATAGONIA,
   Ramo,
   RAMOS_OFICIALES,
   ZONAS_NORPATAGONIA,
@@ -62,9 +67,16 @@ function ProfileEditor({
   onSaveProducer,
 }: ProfileEditorProps) {
   const [direccion, setDireccion] = useState(currentProducer.direccion);
-  const [zona, setZona] = useState(currentProducer.zona);
+  const [provincia, setProvincia] = useState<Provincia>(
+    currentProducer.provincia
+  );
+  const [localidad, setLocalidad] = useState(currentProducer.localidad);
   const [whatsapp, setWhatsapp] = useState(currentProducer.whatsapp);
   const [fotoUrl, setFotoUrl] = useState(currentProducer.fotoUrl);
+  const [instagram, setInstagram] = useState(currentProducer.instagram ?? "");
+  const [linkedin, setLinkedin] = useState(currentProducer.linkedin ?? "");
+  const [sitioWeb, setSitioWeb] = useState(currentProducer.sitioWeb ?? "");
+  const [email, setEmail] = useState(currentProducer.email ?? "");
   const [perfilOperativo, setPerfilOperativo] = useState<PerfilOperativo>(
     currentProducer.perfilOperativo
   );
@@ -122,9 +134,15 @@ function ProfileEditor({
     e.preventDefault();
     onSaveProducer(currentProducer.id, {
       direccion: direccion.trim() || currentProducer.direccion,
-      zona,
+      provincia,
+      localidad,
+      zona: localidad,
       whatsapp: formatWhatsAppNumber(whatsapp || currentProducer.whatsapp),
       fotoUrl: fotoUrl.trim() || currentProducer.fotoUrl,
+      instagram: instagram.trim() || undefined,
+      linkedin: linkedin.trim() || undefined,
+      sitioWeb: sitioWeb.trim() || undefined,
+      email: email.trim() || undefined,
       perfilOperativo,
       ramos,
       companias,
@@ -267,106 +285,243 @@ function ProfileEditor({
         {/* Formulario de autogestión */}
         <form onSubmit={handleSave} className="space-y-6">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {/* Columna izquierda: Datos de contacto y foto */}
-            <Card className="border-slate-200 bg-white shadow-xs lg:col-span-1">
-              <CardHeader>
-                <CardTitle className="text-base font-semibold text-slate-900">
-                  Datos de contacto e imagen
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  Mantené actualizados tu domicilio comercial y línea de WhatsApp.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <img
-                    src={fotoUrl || currentProducer.fotoUrl}
-                    alt={currentProducer.nombre}
-                    className="size-16 shrink-0 rounded-2xl border border-slate-200 bg-slate-50 object-cover"
-                  />
+            {/* Columna izquierda: Datos de contacto, foto y redes sociales */}
+            <div className="space-y-6 lg:col-span-1">
+              <Card className="border-slate-200 bg-white shadow-xs">
+                <CardHeader>
+                  <CardTitle className="text-base font-semibold text-slate-900">
+                    Datos de contacto e imagen
+                  </CardTitle>
+                  <CardDescription className="text-xs">
+                    Mantené actualizados tu domicilio comercial y línea de
+                    WhatsApp.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={fotoUrl || currentProducer.fotoUrl}
+                      alt={currentProducer.nombre}
+                      className="size-16 shrink-0 rounded-2xl border border-slate-200 bg-slate-50 object-cover"
+                    />
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="foto-upload"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                      >
+                        <Upload className="size-3.5" />
+                        Subir foto
+                      </Label>
+                      <input
+                        id="foto-upload"
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePhotoUpload}
+                        className="hidden"
+                      />
+                    </div>
+                  </div>
+
                   <div className="space-y-1.5">
                     <Label
-                      htmlFor="foto-upload"
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                      htmlFor="provincia-select"
+                      className="text-xs font-medium"
                     >
-                      <Upload className="size-3.5" />
-                      Subir foto
+                      Provincia
                     </Label>
-                    <input
-                      id="foto-upload"
-                      type="file"
-                      accept="image/*"
-                      onChange={handlePhotoUpload}
-                      className="hidden"
+                    <Select
+                      value={provincia}
+                      onValueChange={(val) => {
+                        if (val === "Neuquén" || val === "Río Negro") {
+                          setProvincia(val);
+                          const locs = LOCALIDADES_POR_PROVINCIA[val];
+                          if (
+                            !locs.includes(
+                              localidad as (typeof ZONAS_NORPATAGONIA)[number]
+                            )
+                          ) {
+                            setLocalidad(locs[0]);
+                          }
+                          setSavedFeedback(false);
+                        }
+                      }}
+                    >
+                      <SelectTrigger
+                        id="provincia-select"
+                        className="h-9 w-full"
+                      >
+                        <SelectValue>{provincia}</SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {PROVINCIAS_NORPATAGONIA.map((p) => (
+                          <SelectItem key={p} value={p}>
+                            {p}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="zona-select" className="text-xs font-medium">
+                      Localidad principal de atención
+                    </Label>
+                    <Select
+                      value={localidad}
+                      onValueChange={(val) => {
+                        if (val) {
+                          setLocalidad(val);
+                          setSavedFeedback(false);
+                        }
+                      }}
+                    >
+                      <SelectTrigger id="zona-select" className="h-9 w-full">
+                        <SelectValue>{localidad}</SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {LOCALIDADES_POR_PROVINCIA[provincia].map((loc) => (
+                          <SelectItem key={loc} value={loc}>
+                            {loc}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="direccion" className="text-xs font-medium">
+                      Dirección de oficina / atención
+                    </Label>
+                    <Input
+                      id="direccion"
+                      value={direccion}
+                      onChange={(e) => {
+                        setDireccion(e.target.value);
+                        setSavedFeedback(false);
+                      }}
+                      placeholder="Av. Argentina 485, Of. B"
+                      className="h-9"
                     />
                   </div>
-                </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="zona-select" className="text-xs font-medium">
-                    Zona principal de atención
-                  </Label>
-                  <Select
-                    value={zona}
-                    onValueChange={(val) => {
-                      if (val) {
-                        setZona(val);
+                  <div className="space-y-1.5">
+                    <Label htmlFor="whatsapp" className="text-xs font-medium">
+                      WhatsApp profesional (con código 549)
+                    </Label>
+                    <Input
+                      id="whatsapp"
+                      value={whatsapp}
+                      onChange={(e) => {
+                        setWhatsapp(e.target.value);
                         setSavedFeedback(false);
-                      }
-                    }}
-                  >
-                    <SelectTrigger id="zona-select" className="h-9 w-full">
-                      <SelectValue>{zona}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ZONAS_NORPATAGONIA.map((z) => (
-                        <SelectItem key={z} value={z}>
-                          {z}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                      }}
+                      placeholder="5492994518230"
+                      className="h-9 font-mono text-sm"
+                    />
+                    <p className="text-[11px] text-slate-500">
+                      Enlace resultante:{" "}
+                      <span className="font-mono text-emerald-700">
+                        wa.me/
+                        {formatWhatsAppNumber(whatsapp || "5492990000000")}
+                      </span>
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="direccion" className="text-xs font-medium">
-                    Dirección de oficina / atención
-                  </Label>
-                  <Input
-                    id="direccion"
-                    value={direccion}
-                    onChange={(e) => {
-                      setDireccion(e.target.value);
-                      setSavedFeedback(false);
-                    }}
-                    placeholder="Av. Argentina 485, Of. B"
-                    className="h-9"
-                  />
-                </div>
+              <Card className="border-slate-200 bg-white shadow-xs">
+                <CardHeader>
+                  <CardTitle className="text-base font-semibold text-slate-900">
+                    Redes sociales y web
+                  </CardTitle>
+                  <CardDescription className="text-xs">
+                    Se muestran en tu ficha completa dentro del buscador.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3.5">
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="instagram"
+                      className="flex items-center gap-1.5 text-xs font-medium"
+                    >
+                      <Globe className="size-3.5 text-pink-600" />
+                      Instagram
+                    </Label>
+                    <Input
+                      id="instagram"
+                      value={instagram}
+                      onChange={(e) => {
+                        setInstagram(e.target.value);
+                        setSavedFeedback(false);
+                      }}
+                      placeholder="@usuario.seguros"
+                      className="h-9 text-xs"
+                    />
+                  </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="whatsapp" className="text-xs font-medium">
-                    WhatsApp profesional (con código 549)
-                  </Label>
-                  <Input
-                    id="whatsapp"
-                    value={whatsapp}
-                    onChange={(e) => {
-                      setWhatsapp(e.target.value);
-                      setSavedFeedback(false);
-                    }}
-                    placeholder="5492994518230"
-                    className="h-9 font-mono text-sm"
-                  />
-                  <p className="text-[11px] text-slate-500">
-                    Enlace resultante:{" "}
-                    <span className="font-mono text-emerald-700">
-                      wa.me/{formatWhatsAppNumber(whatsapp || "5492990000000")}
-                    </span>
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="linkedin"
+                      className="flex items-center gap-1.5 text-xs font-medium"
+                    >
+                      <Globe className="size-3.5 text-sky-700" />
+                      LinkedIn
+                    </Label>
+                    <Input
+                      id="linkedin"
+                      value={linkedin}
+                      onChange={(e) => {
+                        setLinkedin(e.target.value);
+                        setSavedFeedback(false);
+                      }}
+                      placeholder="https://linkedin.com/in/tu-perfil"
+                      className="h-9 text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="sitioWeb"
+                      className="flex items-center gap-1.5 text-xs font-medium"
+                    >
+                      <Globe className="size-3.5 text-[#0F4C5C]" />
+                      Sitio web
+                    </Label>
+                    <Input
+                      id="sitioWeb"
+                      value={sitioWeb}
+                      onChange={(e) => {
+                        setSitioWeb(e.target.value);
+                        setSavedFeedback(false);
+                      }}
+                      placeholder="https://tuestudio.com.ar"
+                      className="h-9 text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="email"
+                      className="flex items-center gap-1.5 text-xs font-medium"
+                    >
+                      <Mail className="size-3.5 text-emerald-600" />
+                      Email profesional
+                    </Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        setSavedFeedback(false);
+                      }}
+                      placeholder="contacto@tuestudio.com.ar"
+                      className="h-9 text-xs"
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
 
             {/* Columna derecha: Perfil operativo, Ramos y Compañías */}
             <div className="space-y-6 lg:col-span-2">

@@ -32,6 +32,10 @@ export const COMPANIAS_CATALOGO = [
 
 export type Compania = (typeof COMPANIAS_CATALOGO)[number];
 
+export const PROVINCIAS_NORPATAGONIA = ["Neuquén", "Río Negro"] as const;
+
+export type Provincia = (typeof PROVINCIAS_NORPATAGONIA)[number];
+
 export const ZONAS_NORPATAGONIA = [
   "Neuquén Capital",
   "Parque Industrial",
@@ -41,6 +45,12 @@ export const ZONAS_NORPATAGONIA = [
 ] as const;
 
 export type Zona = (typeof ZONAS_NORPATAGONIA)[number];
+export type Localidad = Zona;
+
+export const LOCALIDADES_POR_PROVINCIA: Record<Provincia, readonly Localidad[]> = {
+  Neuquén: ["Neuquén Capital", "Parque Industrial", "Plottier", "Centenario"],
+  "Río Negro": ["Cipolletti"],
+};
 
 export type Genero = "Femenino" | "Masculino" | "Otro";
 
@@ -67,7 +77,11 @@ export interface Productor {
   genero: Genero;
   whatsapp: string;
   direccion: string;
+  provincia: Provincia;
+  localidad: Localidad | string;
   zona: Zona | string;
+  lat: number;
+  lng: number;
   perfilOperativo: PerfilOperativo;
   ramos: Ramo[];
   companias: Compania[];
@@ -76,6 +90,10 @@ export interface Productor {
   activo: boolean;
   visitasMes: number;
   consultasMes: number;
+  instagram?: string;
+  linkedin?: string;
+  sitioWeb?: string;
+  email?: string;
 }
 
 export interface ConsultaCotizacion {

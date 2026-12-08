@@ -172,12 +172,12 @@ export default function DemoMuniPage() {
 
             <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-[#CFE3E8] bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-[#0F4C5C]">
               <Code2 className="size-3.5" />
-              iframe: /embed/norpatagonia
+              iframe: /embed/norpatagonia (Ciudad de Neuquén)
             </span>
           </div>
 
           <iframe
-            src="/embed/norpatagonia"
+            src="/embed/norpatagonia?localidades=Neuquén+Capital,Parque+Industrial&lockLocalidad=true"
             title="Directorio Embebido Portal PAS — APAS Norpatagonia"
             style={{ height: `${iframeHeight}px` }}
             className="w-full border-0 bg-slate-50/70 transition-[height] duration-200"

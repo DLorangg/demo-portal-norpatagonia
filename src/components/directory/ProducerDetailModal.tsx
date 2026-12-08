@@ -4,10 +4,49 @@ import React from "react";
 import {
   Award,
   Building,
+  ExternalLink,
+  Globe,
+  Mail,
   MapPin,
   MessageCircle,
   ShieldCheck,
 } from "lucide-react";
+
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
+
+function LinkedinIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect width="4" height="12" x="2" y="9" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +66,19 @@ interface ProducerDetailModalProps {
   onRequestQuote: (productor: Productor) => void;
 }
 
+function normalizeInstagramUrl(value: string): string {
+  const trimmed = value.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const handle = trimmed.replace(/^@/, "");
+  return `https://instagram.com/${handle}`;
+}
+
+function normalizeHttpUrl(value: string): string {
+  const trimmed = value.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
 export function ProducerDetailModal({
   productor,
   open,
@@ -35,9 +87,16 @@ export function ProducerDetailModal({
 }: ProducerDetailModalProps) {
   if (!productor) return null;
 
+  const hasSocialLinks = Boolean(
+    productor.instagram?.trim() ||
+      productor.linkedin?.trim() ||
+      productor.sitioWeb?.trim() ||
+      productor.email?.trim()
+  );
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <div className="flex items-start gap-3.5 pr-6">
             <img
@@ -50,7 +109,7 @@ export function ProducerDetailModal({
                 {productor.nombre}
               </DialogTitle>
               <div className="flex flex-wrap items-center gap-1.5">
-                <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50">
+                <Badge className="border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-50">
                   <ShieldCheck className="mr-1 size-3.5" />
                   Matrícula SSN Verificada · {productor.matriculaSSN}
                 </Badge>
@@ -66,7 +125,10 @@ export function ProducerDetailModal({
               <DialogDescription className="flex items-center gap-1.5 pt-1 text-xs text-slate-600">
                 <MapPin className="size-3.5 shrink-0 text-[#0F4C5C]" />
                 <span>
-                  {productor.direccion} — <strong>{productor.zona}</strong>
+                  {productor.direccion} —{" "}
+                  <strong>
+                    {productor.localidad}, {productor.provincia}
+                  </strong>
                 </span>
               </DialogDescription>
             </div>
@@ -76,6 +138,66 @@ export function ProducerDetailModal({
         <Separator />
 
         <div className="space-y-4">
+          {hasSocialLinks && (
+            <div>
+              <h4 className="mb-2 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                Canales digitales y contacto
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {productor.instagram?.trim() && (
+                  <a
+                    href={normalizeInstagramUrl(productor.instagram)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#CFE3E8] hover:bg-[#EBF4F6]/60 hover:text-[#0F4C5C]"
+                  >
+                    <InstagramIcon className="size-3.5 text-pink-600" />
+                    <span>{productor.instagram.trim()}</span>
+                    <ExternalLink className="size-3 text-slate-400" />
+                  </a>
+                )}
+
+                {productor.linkedin?.trim() && (
+                  <a
+                    href={normalizeHttpUrl(productor.linkedin)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#CFE3E8] hover:bg-[#EBF4F6]/60 hover:text-[#0F4C5C]"
+                  >
+                    <LinkedinIcon className="size-3.5 text-sky-700" />
+                    <span>LinkedIn</span>
+                    <ExternalLink className="size-3 text-slate-400" />
+                  </a>
+                )}
+
+                {productor.sitioWeb?.trim() && (
+                  <a
+                    href={normalizeHttpUrl(productor.sitioWeb)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#CFE3E8] hover:bg-[#EBF4F6]/60 hover:text-[#0F4C5C]"
+                  >
+                    <Globe className="size-3.5 text-[#0F4C5C]" />
+                    <span>Sitio web</span>
+                    <ExternalLink className="size-3 text-slate-400" />
+                  </a>
+                )}
+
+                {productor.email?.trim() && (
+                  <a
+                    href={`mailto:${productor.email.trim()}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#CFE3E8] hover:bg-[#EBF4F6]/60 hover:text-[#0F4C5C]"
+                  >
+                    <Mail className="size-3.5 text-emerald-600" />
+                    <span>{productor.email.trim()}</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
+
           <div>
             <h4 className="mb-2 text-xs font-semibold tracking-wide text-slate-500 uppercase">
               Ramos habilitados ({productor.ramos.length})

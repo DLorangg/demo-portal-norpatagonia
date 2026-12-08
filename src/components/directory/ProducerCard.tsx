@@ -5,21 +5,25 @@ import {
   ChevronRight,
   MapPin,
   MessageCircle,
+  Navigation,
   ShieldCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { formatDistanceKm } from "@/lib/geo";
 import { Productor } from "@/types/portal";
 
 interface ProducerCardProps {
   productor: Productor;
+  distanceKm?: number;
   onQuote: (productor: Productor) => void;
   onInspect: (productor: Productor) => void;
 }
 
 export function ProducerCard({
   productor,
+  distanceKm,
   onQuote,
   onInspect,
 }: ProducerCardProps) {
@@ -74,16 +78,28 @@ export function ProducerCard({
         </CardHeader>
 
         <CardContent className="space-y-3.5 pb-4">
-          <div className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-            <MapPin className="mt-0.5 size-3.5 shrink-0 text-[#0F4C5C]" />
-            <div className="min-w-0">
-              <span className="font-semibold text-slate-800">
-                {productor.zona}
-              </span>
-              <p className="truncate text-slate-500" title={productor.direccion}>
-                {productor.direccion}
-              </p>
+          <div className="flex items-start justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+            <div className="flex min-w-0 items-start gap-2">
+              <MapPin className="mt-0.5 size-3.5 shrink-0 text-[#0F4C5C]" />
+              <div className="min-w-0">
+                <span className="font-semibold text-slate-800">
+                  {productor.localidad}
+                </span>
+                <span className="text-slate-400"> · {productor.provincia}</span>
+                <p
+                  className="truncate text-slate-500"
+                  title={productor.direccion}
+                >
+                  {productor.direccion}
+                </p>
+              </div>
             </div>
+            {distanceKm !== undefined && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                <Navigation className="size-2.5" />
+                {formatDistanceKm(distanceKm)}
+              </span>
+            )}
           </div>
 
           <div className="space-y-1.5">

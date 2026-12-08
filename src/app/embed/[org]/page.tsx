@@ -21,22 +21,44 @@ export async function generateMetadata({
 
 export default async function EmbedDirectoryPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ org: string }>;
+  searchParams: Promise<{
+    provincia?: string;
+    localidades?: string;
+    lockLocalidad?: string;
+  }>;
 }) {
   const { org: orgSlug } = await params;
+  const resolvedSearchParams = await searchParams;
   const org = getOrganizacionBySlug(orgSlug);
 
   if (!org) {
     notFound();
   }
 
+  const lockedLocalidades = resolvedSearchParams.localidades
+    ? resolvedSearchParams.localidades
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean)
+    : [];
+
+  const lockLocalidad = resolvedSearchParams.lockLocalidad === "true";
+
   return (
     <div
       className="min-h-screen bg-slate-50/70"
       style={{ "--org-primary": org.colorPrimario } as React.CSSProperties}
     >
-      <DirectoryView org={org} isEmbed={true} />
+      <DirectoryView
+        org={org}
+        isEmbed={true}
+        initialProvincia={resolvedSearchParams.provincia}
+        lockedLocalidades={lockedLocalidades}
+        lockLocalidad={lockLocalidad}
+      />
     </div>
   );
 }
