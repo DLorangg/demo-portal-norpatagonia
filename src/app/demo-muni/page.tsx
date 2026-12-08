@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Building2,
   CheckCircle2,
@@ -14,16 +14,24 @@ import { Badge } from "@/components/ui/badge";
 
 export default function DemoMuniPage() {
   const [iframeHeight, setIframeHeight] = useState<number>(1120);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
+      if (!event.data || typeof event.data !== "object") return;
+
       if (
-        event.data &&
-        typeof event.data === "object" &&
         event.data.type === "portal-pas-embed-height" &&
         typeof event.data.height === "number"
       ) {
         setIframeHeight(Math.max(700, event.data.height + 12));
+      }
+
+      if (event.data.type === "PORTAL_PAS_MODAL_OPEN") {
+        iframeRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
       }
     };
 
@@ -177,10 +185,11 @@ export default function DemoMuniPage() {
           </div>
 
           <iframe
+            ref={iframeRef}
             src="/embed/norpatagonia?localidades=Neuquén+Capital,Parque+Industrial&lockLocalidad=true"
             title="Directorio Embebido Portal PAS — APAS Norpatagonia"
             style={{ height: `${iframeHeight}px` }}
-            className="w-full border-0 bg-slate-50/70 transition-[height] duration-200"
+            className="w-full scroll-mt-14 border-0 bg-slate-50/70 transition-[height] duration-200"
           />
         </section>
       </main>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Building2,
   CheckCircle2,
@@ -276,9 +276,19 @@ export function QuoteModal({
   defaultRamo = "",
   isEmbed = false,
 }: QuoteModalProps) {
+  useEffect(() => {
+    if (!open) return;
+    if (
+      isEmbed ||
+      (typeof window !== "undefined" && window.self !== window.top)
+    ) {
+      window.parent.postMessage({ type: "PORTAL_PAS_MODAL_OPEN" }, "*");
+    }
+  }, [open, isEmbed]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent alignTop={isEmbed} className="sm:max-w-md">
         {open && productor ? (
           <QuoteModalBody
             key={`${productor.id}-${defaultRamo}-${isEmbed}`}

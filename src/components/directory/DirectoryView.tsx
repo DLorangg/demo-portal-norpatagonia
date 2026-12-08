@@ -812,6 +812,7 @@ export function DirectoryView({
           if (!open) setDetailTarget(null);
         }}
         onRequestQuote={(p) => setQuoteTarget(p)}
+        isEmbed={isEmbed}
       />
     </div>
   );

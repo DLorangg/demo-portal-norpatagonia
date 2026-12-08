@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import {
   Award,
   Building,
@@ -64,6 +64,7 @@ interface ProducerDetailModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onRequestQuote: (productor: Productor) => void;
+  isEmbed?: boolean;
 }
 
 function normalizeInstagramUrl(value: string): string {
@@ -84,7 +85,18 @@ export function ProducerDetailModal({
   open,
   onOpenChange,
   onRequestQuote,
+  isEmbed = false,
 }: ProducerDetailModalProps) {
+  useEffect(() => {
+    if (!open) return;
+    if (
+      isEmbed ||
+      (typeof window !== "undefined" && window.self !== window.top)
+    ) {
+      window.parent.postMessage({ type: "PORTAL_PAS_MODAL_OPEN" }, "*");
+    }
+  }, [open, isEmbed]);
+
   if (!productor) return null;
 
   const hasSocialLinks = Boolean(
@@ -96,7 +108,10 @@ export function ProducerDetailModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent
+        alignTop={isEmbed}
+        className="max-h-[90vh] overflow-y-auto sm:max-w-lg"
+      >
         <DialogHeader>
           <div className="flex items-start gap-3.5 pr-6">
             <img
