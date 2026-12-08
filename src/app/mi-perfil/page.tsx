@@ -179,7 +179,11 @@ function ProfileEditor({
                 >
                   <SelectValue>{currentProducer.nombre}</SelectValue>
                 </SelectTrigger>
-                <SelectContent align="end">
+                <SelectContent
+                  align="end"
+                  alignItemWithTrigger={false}
+                  className="min-w-[19rem]"
+                >
                   {productores.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
                       {p.nombre} (
